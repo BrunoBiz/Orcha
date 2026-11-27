@@ -43,6 +43,42 @@ func (server *Server) getContainers(c context.Context, input *struct{}) (*Contai
 	return &containerOutput, err
 }
 
+func (server *Server) getContainersOnline(c context.Context, input *struct{}) (*ContainerOutput, error) {
+	slog.Log(c, logger.LevelFile, "[getContainersOnline] - API CALL")
+
+	var containerInfo ContainerInfo
+	var containerOutput ContainerOutput
+
+	// Container list in main node
+	ctnList, err := server.pmClient.Node.Containers(server.ctx)
+	slog.Log(c, logger.LevelFile, "[getContainersOnline] - ctnList: "+strconv.Itoa(len(ctnList)))
+
+	if err != nil {
+		slog.Log(c, logger.LevelFile, "[getContainersOnline] - ERROR: "+err.Error())
+		return nil, err
+	}
+
+	for _, ctnRange := range ctnList {
+		if ctnRange.Status == "running" {
+			containerInfo.CPUs = ctnRange.CPUs
+			containerInfo.MaxDisk = Truncate(float64(ctnRange.MaxDisk) / math.Pow(1024, 3)) // Disk usage converted to a readable format
+			containerInfo.MaxMem = ctnRange.MaxMem / 1048576                                // Max memory converted to a readable format - Converted to MB (from bytes)
+			containerInfo.MaxSwap = ctnRange.MaxSwap / 1048576                              // Max memory swap converted to a readable format - Converted to MB (from bytes)
+			containerInfo.Name = ctnRange.Name
+			containerInfo.Node = ctnRange.Node
+			containerInfo.Status = ctnRange.Status
+			containerInfo.Tags = ctnRange.Tags
+			containerInfo.Uptime = ctnRange.Uptime
+			containerInfo.VMID = ctnRange.VMID
+
+			containerOutput.Body.Containers = append(containerOutput.Body.Containers, containerInfo)
+		}
+	}
+
+	slog.Log(c, logger.LevelFile, "[getContainersOnline] - OK")
+	return &containerOutput, err
+}
+
 func (server *Server) getContainerById(c context.Context, input *ContainerInput) (*ContainerOutput, error) {
 	slog.Log(c, logger.LevelFile, "[getContainerById] - API CALL")
 

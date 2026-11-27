@@ -74,6 +74,15 @@ func (server *Server) setupRouter() {
 		Tags:        tagContainers,
 	}, server.getContainers)
 
+	huma.Register(humaApi, huma.Operation{ // Returns info about all online containers
+		OperationID: "getContainersOnline",
+		Method:      http.MethodGet,
+		Path:        "/containersOnline",
+		Summary:     "Retrieve all online containers",
+		Description: "Lists all available and online containers and information about each of them, such as id, name, uptime, status, etc.",
+		Tags:        tagContainers,
+	}, server.getContainersOnline)
+
 	huma.Register(humaApi, huma.Operation{ // Returns info about a specific container
 		OperationID: "getContainerById",
 		Method:      http.MethodGet,
