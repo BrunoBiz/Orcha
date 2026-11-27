@@ -15,6 +15,7 @@ The API is designed to remain agnostic to how an individual game server is manag
 ## Features
 
 * Retrieve Proxmox LXC container information and status
+* List only running LXC containers
 * Manage game-server lifecycle operations
 * Support different game-server management implementations
 * SSH-based interaction with LXC containers
@@ -291,6 +292,7 @@ Orcha exposes the following API operations:
 
 ```text
 GET  /containers
+GET  /containersOnline
 GET  /containers/{id}
 GET  /containers/{id}/status
 
@@ -301,6 +303,10 @@ POST /containers/server/{id}/details
 ```
 
 `{id}` represents the Proxmox VMID of the target LXC container.
+
+`GET /containersOnline` returns only LXC containers whose Proxmox status is
+`running`, using the same response structure as `GET /containers`. Game-server
+status is checked separately through `POST /containers/server/{id}/details`.
 
 For complete request and response documentation, use the interactive OpenAPI
 documentation available at:
